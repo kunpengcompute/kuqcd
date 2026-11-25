@@ -119,12 +119,14 @@ bool TestCGMPC(const KuQCDGaugeOrder gauge_order)
         }
     }
     diff /= spinorLen;
-    bool is_pass = true;
-    if (diff < invertOpts.tol) {
-        printf("end test kuqcd_solve_multishift PASSED\n");
+    // 判定标准：结果相对参考解的平均绝对误差 diff 小于求解容差 tol
+    printf("mean abs error (diff) = %e\n", diff);
+    printf("tolerance (tol)       = %e\n", invertOpts.tol);
+    bool is_pass = (diff < invertOpts.tol);
+    if (is_pass) {
+        printf("end test kuqcd_solve_multishift PASSED (diff < tol)\n");
     } else {
-        printf("end test kuqcd_solve_multishift FAILED\n");
-        is_pass = false;
+        printf("end test kuqcd_solve_multishift FAILED (diff >= tol)\n");
     }
     return is_pass;
 }

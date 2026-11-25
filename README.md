@@ -16,55 +16,50 @@
 
 ## ⚡️编译安装
 
-KuQCD 依赖 KUPL 与 BiSheng/GCC 等组件，这些均由 HPCKit 提供，因此需先完成 HPCKit（含编译器）安装，并克隆本仓库源码。
+KuQCD 依赖 KUPL 与 BiSheng（或GCC） 等组件，这些均由 HPCKit 提供，因此需先完成 HPCKit 安装，并克隆本仓库源码。
 
 ### 0. 安装流程总览
 
-1. 下载 HPCKit 软件包 → 上传至安装节点 → 在节点上校验  
-2. 解压并用 `install.sh` 安装 HPCKit
-3. 准备环境：配置 yum 源、安装 module 工具、安装 cmake  
-4. 克隆 git 代码仓，形成 KuQCD 主目录  
-5. `module use` → 加载编译器 → 加载 HMPI → 加载 KUPL  
-6. 编译 KuQCD 源码 → 运行测试 → 安装完成  
+1. 准备依赖。获取并安装 HPCKit，并完成环境依赖项检查  
+2. 获取源码。克隆 git 代码仓，形成 KuQCD 主目录  
+3. 加载环境。执行 `module use`，依次加载编译器、HMPI 与 KUPL  
+4. 编译验证。编译 KuQCD 源码，运行测试，完成安装  
 
 ### 1. 前提条件
 
-#### 1.1 获取并校验 HPCKit 软件包
-1. 从 [HPCKit 下载页面](https://www.hikunpeng.com/developer/hpc/hpckit-download) 获取软件包；页面提供对应 **SHA256** 校验码。
-2. 使用 WinSCP（或同类工具）将软件包上传至 HPCKit **安装节点**。
-3. 在安装节点上校验软件包完整性：
+#### 1.1 获取并安装 HPCKit
+KuQCD 依赖 KUPL 与 BiSheng（或GCC） 等组件，须先完成 HPCKit 安装。请从 [HPCKit 下载页面](https://www.hikunpeng.com/developer/hpc/hpckit-download) 获取软件包，上传至安装节点并完成安装。
 
+安装时须包含 **BiSheng 或 GCC 编译器（二选一）** 以及 KuQCD 所需组件：KUPL、HMPI；建议使用交互式安装按需勾选。**推荐使用 BiSheng 编译器。**
+
+- 获取软件包：[获取 HPCKit 软件包](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_007.html)  
+- 安装方式总览：[安装方式介绍](https://www.hikunpeng.com/doc_center/source/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_025.html)  
+- 交互式安装：[安装 HPCKit（交互式）](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_020.html)  
+- 非交互式安装：[安装 HPCKit（非交互式）](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_012.html)  
+
+#### 1.2 环境依赖项检查
+已配置 yum 源。执行以下命令检查节点 YUM 源是否已配置，确保回显中有 OS 对应的 YUM 源。
 ```
-sha256sum HPCKit_26.2.0_Linux-aarch64.tar.gz
-# 回显应与下载页 SHA256 一致
-```
-
-详情参见：[获取 HPCKit 软件包](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_007.html)。
-
-#### 1.2 安装 HPCKit 与编译器
-登录 HPCKit 安装节点后，先解压软件包（版本号按实际修改）：
-
-```
-tar xvf HPCKit_26.2.0_Linux-aarch64.tar.gz
+yum list | grep kernel
 ```
 
-再任选一种安装方式。KuQCD 支持 BiSheng 与 GCC，只需任选其一安装并用于后续编译，不要混用。组件须安装 KUPL、HMPI，其他可按需选择。
-
-交互式：
-
+已安装 module 工具。执行以下命令检查是否已安装 module 工具。
 ```
-sh HPCKit_26.2.0_Linux-aarch64/install.sh
+yum list installed | grep environment-modules.aarch64
 ```
-
-非交互式（将 `[HPCKit安装目录]` 替换为实际绝对路径）：
-
+回显有如下信息说明已安装 module 工具。
 ```
-sh HPCKit_26.2.0_Linux-aarch64/install.sh -y --prefix=[HPCKit安装目录]
+environment-modules.aarch64                        5.0.1-3.oe2203sp1                @OS
 ```
-
-编译 KuQCD 时建议使用交互式安装，只选一种编译器及所需组件。安装方式总览见 [安装方式介绍](https://www.hikunpeng.com/doc_center/source/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_025.html)；步骤详见 [交互式安装](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_020.html)、[非交互式安装](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_012.html)。
-
-> 安装路径提示：若节点采用 PXE 部署，或系统盘、本地临时盘存在重装、刷新、格式化风险，HPCKit 安装到易丢失路径将导致编译器与组件环境不可用。建议将 `[HPCKit安装目录]` 指定为个人目录或持久化共享目录（例如 `/home/user/HPCKit`、NFS 家目录下路径）。
+如果未安装 module 工具，执行以下命令安装，并加载环境变量。
+```
+yum install -y environment-modules
+source /etc/profile.d/modules.sh
+```
+安装 cmake：
+```
+yum install cmake
+```
 
 #### 1.3 克隆 KuQCD 代码仓
 HPCKit 与编译器就绪后，克隆本开源仓以形成 KuQCD 主目录（头文件、源码均在仓库中；后续编译、测试均在该目录下执行）：
@@ -77,93 +72,43 @@ ls
 
 克隆成功时，`ls` 回显中应包含 `include`、`src`、`test`、`build.sh`、`CMakeLists.txt` 等目录与文件。此时当前路径即为 `[KuQCD主目录]`。
 
-> 源码路径提示：KuQCD 主目录若位于 PXE 节点本地盘或会被格式化/刷新的分区，节点重装后源码与 `build` 产物将丢失。建议克隆至个人目录或持久化共享目录。
-
-#### 1.4 配置 yum 源、module 与 cmake
-
-**配置 yum 源**
-
-执行以下命令检查节点 YUM 源是否已配置，确保回显中有 OS 对应的 YUM 源。
-```
-yum list | grep kernel
-```
-
-成功回显示例（版本与仓库名以本机为准）：
-
-```
-kernel.aarch64                    5.10.0-xxx.oe2203sp4         @OS
-kernel-tools.aarch64              5.10.0-xxx.oe2203sp4         @OS
-```
-
-若无上述回显，或出现 `Could not resolve host`、`No matching Packages` 等错误，则按集群规范或 openEuler 官方镜像，在 `/etc/yum.repos.d/` 中配置与当前系统版本及 AArch64 架构匹配的 `.repo` 文件，并执行：
-
-```
-yum clean all
-yum makecache
-yum list | grep kernel
-```
-
-直至回显中出现带仓库标识的 `kernel` 软件包列表。若节点 yum 源已由管理员统一配置，按站点文档维护，避免覆盖现有 `.repo`。
-
-**安装 module 工具**
-
-执行以下命令检查是否已安装 module 工具：
-
-```
-yum list installed | grep environment-modules.aarch64
-```
-
-已安装时回显示例：
-
-```
-environment-modules.aarch64                        5.0.1-3.oe2203sp1                @OS
-```
-
-若未安装：
-
-```
-yum install -y environment-modules
-source /etc/profile.d/modules.sh
-```
-
-**安装 cmake**
-
-```
-yum install -y cmake
-cmake --version
-```
-
 ### 2. KuQCD 编译安装
-需预先加载 BiSheng/GCC、HMPI 和 KUPL，具体版本号根据 HPCKit 实际情况调整。这里以 26.2.0 版本 HPCKit 为例。下列命令中的 `[HPCKit安装目录]` 须替换为 1.2 节实际安装路径。
+需预先加载 BiSheng（或GCC）、HMPI 和 KUPL，具体版本号根据 HPCKit 实际情况调整。这里以 26.2.0 版本 HPCKit 为例。下列命令中的 `[HPCKit安装目录]` 须替换为 1.1 节实际安装路径。
 
 #### 确认编译器类型与版本
+KuQCD 支持 BiSheng 与 GCC，任选其一即可，**推荐使用 BiSheng 编译器**。
 
-1. 查看可用编译器（模块名中的数字即为版本号；两者都没有则需先在 HPCKit 中安装其一）：
+1. 查看可用编译器：
 
 ```
 module use [HPCKit安装目录]/HPCKit/latest/modulefiles
 module avail
 ```
-
+回显示例（模块名中的数字即为版本号；两者都没有则需先在 HPCKit 中安装其一）：
 ```
-# 回显示例（版本以实际为准）
+#若安装Bisheng
 bisheng/compiler5.1.0.2/bishengmodule    ...
+
+#若安装GCC
 gcc/compiler12.3.1/gccmodule             ...
 ```
 
 2. 加载后确认版本与路径（`which` 应落在对应的 `compiler/bisheng/bin` 或 `compiler/gcc/bin` 下）：
+- 若使用 BiSheng：
 
 ```
-# BiSheng
 module load bisheng/compiler5.1.0.2/bishengmodule
 which clang && clang --version
+```
 
-# 或 GCC
+- 若使用 GCC：
+
+```
 module load gcc/compiler12.3.1/gccmodule
 which gcc && gcc --version
 ```
 
-确认后按下文（1）或（2）继续加载同系列 HMPI/KUPL 并编译。
+确认后按下文（1）或（2）继续加载同系列 HMPI 和 KUPL 并编译。
 
 #### （1）BiSheng编译KuQCD
 ##### 加载 module
@@ -264,7 +209,7 @@ ls build/lib
 # 回显中应包含 libkuqcd 相关动态库文件
 ```
 
-若 `cmake`/`make` 报错，检查编译器、HMPI、KUPL 是否已按上文加载，以及 `[HPCKit安装目录]` 相关环境变量是否正确。
+若 `cmake`或`make` 报错，检查编译器、HMPI、KUPL 是否已按上文加载，以及 `[HPCKit安装目录]` 相关环境变量是否正确。
 
 #### （2）GCC编译KuQCD
 ##### 加载 module
@@ -365,74 +310,33 @@ ls build/lib
 # 回显中应包含 libkuqcd 相关动态库文件
 ```
 
-若 `cmake`/`make` 报错，检查编译器、HMPI、KUPL 是否已按上文加载，以及 `[HPCKit安装目录]` 相关环境变量是否正确。
+若 `cmake`或`make` 报错，检查编译器、HMPI、KUPL 是否已按上文加载，以及 `[HPCKit安装目录]` 相关环境变量是否正确。
 
 ### 3. 测试
-在 KuQCD 源码编译成功后，进入测试目录编译并运行测试程序。测试汇总行含义如下：
+判定标准：求解结果相对参考解的平均绝对误差 `diff` 小于容差 `tol`（默认 `1e-4`）即为通过。`run.sh` 会回显 `diff`、`tol` 及通过/失败原因；出现 `PASSED (diff < tol)` 且汇总行为 `1 tests ran, 1 tests PASSED, 0 tests FAILED` 表示测试通过。
 
-| 回显 | 含义 |
-|------|------|
-| `1 tests ran, 1 tests PASSED, 0 tests FAILED` | 执行 1 项测试且通过 |
-| `1 tests ran, 1 tests FAILED, 0 tests PASSED` | 执行 1 项测试且未通过 |
-
-通过标准：出现 `end test kuqcd_solve_multishift PASSED`，且汇总行为 `1 tests ran, 1 tests PASSED, 0 tests FAILED`。此时可判定功能验证通过，KuQCD 安装完成。
-
-未通过时：出现 `end test kuqcd_solve_multishift FAILED`，或汇总行中 `FAILED` 非 0。按下列项排查后重新编译源码并再跑测试：
-
-- 主目录 `build/lib` 是否已生成 KuQCD 动态库  
-- 当前会话是否已加载与编译时一致的编译器、HMPI、KUPL  
-- `LD_LIBRARY_PATH` 是否包含 `build/lib` 及 HMPI/KUPL 库路径  
-- 是否在鲲鹏 920 对应环境执行（测试编译脚本按 CPU 型号判断）
-
-#### （1）编译运行测试程序（BiSheng）
-在 KuQCD 主目录下执行（HMPI 版本号按实际调整）：
-
+#### （1）编译运行测试程序(BiSheng)
+在已经编译了KuQCD源码后，在KuQCD主目录执行相应的命令：
 ```
-cd [KuQCD主目录]/test
+cd test
+
 module load bisheng/hmpi26.2.0/release
+
 sh build.sh
-```
 
-`sh build.sh` 调用 `mpicxx` 生成可执行文件 `test_solver`。成功后目录中存在该文件：
-
-```
-ls test_solver
-```
-
-运行测试：
-
-```
 sh run.sh
 ```
-
-通过时回显示例：
-
+#### （2）编译运行测试程序(GCC)
+在已经编译了KuQCD源码后，在KuQCD主目录执行相应的命令：
 ```
-start test kuqcd_solve_multishift
-end test kuqcd_solve_multishift PASSED
-1 tests ran, 1 tests PASSED, 0 tests FAILED
-```
+cd test
 
-失败时回显示例：
-
-```
-start test kuqcd_solve_multishift
-end test kuqcd_solve_multishift FAILED
-1 tests ran, 1 tests FAILED, 0 tests PASSED
-```
-
-#### （2）编译运行测试程序（GCC）
-在 KuQCD 主目录下执行（HMPI 版本号按实际调整）：
-
-```
-cd [KuQCD主目录]/test
 module load gcc/hmpi26.2.0/release
+
 sh build.sh
-ls test_solver
+
 sh run.sh
 ```
-
-回显判定标准与 BiSheng 路径相同：通过时为 `PASSED` 且 `0 tests FAILED`；失败时为 `FAILED` 且汇总行中 `FAILED` 非 0，按本节开头排查项处理后重试。
 
 ## 📖学习教程
 
