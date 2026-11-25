@@ -30,7 +30,7 @@ KuQCD 依赖 KUPL 与 BiSheng（或GCC） 等组件，这些均由 HPCKit 提供
 #### 1.1 获取并安装 HPCKit
 请从 [HPCKit 下载页面](https://www.hikunpeng.com/developer/hpc/hpckit-download) 获取软件包，上传至安装节点并完成安装。
 
-安装时须包含 **BiSheng 或 GCC 编译器（二选一，推荐使用 BiSheng 编译器）** 以及 KuQCD 所需组件：KUPL、HMPI；建议使用交互式安装按需勾选。
+安装时须选择安装 **BiSheng 或 GCC 编译器（二选一，推荐使用 BiSheng 编译器）**以及 KuQCD 所需组件：KUPL、HMPI，建议使用交互式安装按需勾选。
 
 - 获取软件包：[获取 HPCKit 软件包](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_007.html)  
 - 安装方式总览：[安装方式介绍](https://www.hikunpeng.com/doc_center/source/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_025.html)  
@@ -62,7 +62,7 @@ yum install cmake
 ```
 
 #### 1.3 克隆 KuQCD 代码仓
-HPCKit 与编译器就绪后，克隆本开源仓以形成 KuQCD 主目录（头文件、源码均在仓库中；后续编译、测试均在该目录下执行）：
+HPCKit 与环境依赖就绪后，克隆本开源仓以形成 KuQCD 主目录（头文件、源码均在仓库中，后续编译、测试均在该目录下执行）：
 
 ```
 git clone https://atomgit.com/kunpengcompute/kuqcd.git
