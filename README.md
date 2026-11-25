@@ -28,9 +28,9 @@ KuQCD 依赖 KUPL 与 BiSheng（或GCC） 等组件，这些均由 HPCKit 提供
 ### 1. 前提条件
 
 #### 1.1 获取并安装 HPCKit
-KuQCD 依赖 KUPL 与 BiSheng（或GCC） 等组件，须先完成 HPCKit 安装。请从 [HPCKit 下载页面](https://www.hikunpeng.com/developer/hpc/hpckit-download) 获取软件包，上传至安装节点并完成安装。
+请从 [HPCKit 下载页面](https://www.hikunpeng.com/developer/hpc/hpckit-download) 获取软件包，上传至安装节点并完成安装。
 
-安装时须包含 **BiSheng 或 GCC 编译器（二选一）** 以及 KuQCD 所需组件：KUPL、HMPI；建议使用交互式安装按需勾选。**推荐使用 BiSheng 编译器。**
+安装时须包含 **BiSheng 或 GCC 编译器（二选一，推荐使用 BiSheng 编译器）** 以及 KuQCD 所需组件：KUPL、HMPI；建议使用交互式安装按需勾选。
 
 - 获取软件包：[获取 HPCKit 软件包](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_007.html)  
 - 安装方式总览：[安装方式介绍](https://www.hikunpeng.com/doc_center/source/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_025.html)  
@@ -313,7 +313,7 @@ ls build/lib
 若 `cmake`或`make` 报错，检查编译器、HMPI、KUPL 是否已按上文加载，以及 `[HPCKit安装目录]` 相关环境变量是否正确。
 
 ### 3. 测试
-判定标准：求解结果相对参考解的平均绝对误差 `diff` 小于容差 `tol`（默认 `1e-4`）即为通过。`run.sh` 会回显 `diff`、`tol` 及通过/失败原因；出现 `PASSED (diff < tol)` 且汇总行为 `1 tests ran, 1 tests PASSED, 0 tests FAILED` 表示测试通过。
+判定标准：求解结果相对参考解的平均绝对误差 `diff` 小于容差 `tol`（默认 `1e-4`）即为通过。`run.sh` 会回显 `diff`、`tol` 及通过或失败原因；出现 `PASSED (diff < tol)` 且汇总行为 `1 tests ran, 1 tests PASSED, 0 tests FAILED` 表示测试通过。
 
 #### （1）编译运行测试程序(BiSheng)
 在已经编译了KuQCD源码后，在KuQCD主目录执行相应的命令：
