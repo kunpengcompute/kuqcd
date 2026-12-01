@@ -12,23 +12,21 @@
 - 运行平台
     - 鲲鹏 920 专业版
 - 系统规格
-    - openEuler 22.03（LTS-SP4）AArch64
+    - openEuler 22.03（LTS-SP4）AArch6
 
 ## ⚡️编译安装
 
-KuQCD 依赖 KUPL 与 BiSheng（或GCC） 等组件，这些均由 HPCKit 提供，因此需先完成 HPCKit 安装，并克隆本仓库源码。
-
-### 0. 安装流程总览
+KuQCD 依赖 KUPL 与 BiSheng（或GCC） 等组件，这些均由 HPCKit 提供，因此需先完成 HPCKit 安装，并克隆本仓库源码。整体编译安装流程为：
 
 1. 准备依赖。获取并安装 HPCKit，并完成环境依赖项检查  
 2. 获取源码。克隆 git 代码仓，形成 KuQCD 主目录  
 3. 加载环境。执行 `module use`，依次加载编译器、HMPI 与 KUPL  
-4. 编译验证。编译 KuQCD 源码，运行测试，完成安装  
+4. 编译验证。编译 KuQCD 源码，运行测试，完成安装 
 
 ### 1. 前提条件
 
 #### 1.1 获取并安装 HPCKit
-请从 [HPCKit 下载页面](https://www.hikunpeng.com/developer/hpc/hpckit-download) 获取软件包，上传至安装节点并完成安装。
+请从 [HPCKit 下载页面](https://www.hikunpeng.com/developer/hpc/hpckit-download) 获取软件包，上传至安装节点并完成安装。**推荐使用 HPCKit 26.1.RC1。**
 
 安装时须选择安装 **BiSheng 或 GCC 编译器（二选一，推荐使用 BiSheng 编译器）** 以及 KuQCD 所需组件：KUPL、HMPI，建议使用交互式安装按需勾选。
 
@@ -38,28 +36,36 @@ KuQCD 依赖 KUPL 与 BiSheng（或GCC） 等组件，这些均由 HPCKit 提供
 - 非交互式安装：[安装 HPCKit（非交互式）](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_012.html)  
 
 #### 1.2 环境依赖项检查
-已配置 yum 源。执行以下命令检查节点 YUM 源是否已配置，确保回显中有 OS 对应的 YUM 源。
+编译前请确认本机已安装 **module** 与 **cmake**（建议 ≥ 3.18）。
+
+**检查 module：**
+
 ```
-yum list | grep kernel
+module --version
 ```
 
-已安装 module 工具。执行以下命令检查是否已安装 module 工具。
-```
-yum list installed | grep environment-modules.aarch64
-```
-回显有如下信息说明已安装 module 工具。
-```
-environment-modules.aarch64                        5.0.1-3.oe2203sp1                @OS
-```
-如果未安装 module 工具，执行以下命令安装，并加载环境变量。
+若已安装，回显中会给出 Modules 版本号。若提示 `command not found`，安装并加载：
+
 ```
 yum install -y environment-modules
 source /etc/profile.d/modules.sh
 ```
-安装 cmake：
+
+也可参考上游安装说明：[Installing Modules on Unix](https://modules.readthedocs.io/en/latest/INSTALL.html)。
+
+**检查 cmake：**
+
 ```
-yum install cmake
+cmake --version
 ```
+
+若已安装，回显中会给出 cmake 版本号（如 `cmake version 3.20.x`）。若提示 `command not found`，或版本低于 3.18，安装或升级：
+
+```
+yum install -y cmake
+```
+
+也可从 CMake 官方获取安装包：[CMake Download](https://cmake.org/download/)。
 
 #### 1.3 克隆 KuQCD 代码仓
 HPCKit 与环境依赖就绪后，克隆本开源仓以形成 KuQCD 主目录（头文件、源码均在仓库中，后续编译、测试均在该目录下执行）：
@@ -73,7 +79,7 @@ ls
 克隆成功时，`ls` 回显中应包含 `include`、`src`、`test`、`build.sh`、`CMakeLists.txt` 等目录与文件。此时当前路径即为 `[KuQCD主目录]`。
 
 ### 2. KuQCD 编译安装
-需预先加载 BiSheng（或GCC）、HMPI 和 KUPL，具体版本号根据 HPCKit 实际情况调整。这里以 26.2.0 版本 HPCKit 为例。下列命令中的 `[HPCKit安装目录]` 须替换为 1.1 节实际安装路径。
+需预先加载 BiSheng（或GCC）、HMPI 和 KUPL，具体版本号根据 HPCKit 实际情况调整。这里以 **26.1.RC1** 版本 HPCKit 为例。下列命令中的 `[HPCKit安装目录]` 须替换为 1.1 节实际安装路径。
 
 #### 确认编译器类型与版本
 KuQCD 支持 BiSheng 与 GCC，任选其一即可，**推荐使用 BiSheng 编译器**。
@@ -87,7 +93,7 @@ module avail
 回显示例（模块名中的数字即为版本号；两者都没有则需先在 HPCKit 中安装其一）：
 ```
 #若安装Bisheng
-bisheng/compiler5.1.0.2/bishengmodule    ...
+bisheng/compiler5.2.0/bishengmodule    ...
 
 #若安装GCC
 gcc/compiler12.3.1/gccmodule             ...
@@ -97,7 +103,7 @@ gcc/compiler12.3.1/gccmodule             ...
 - 若使用 BiSheng：
 
 ```
-module load bisheng/compiler5.1.0.2/bishengmodule
+module load bisheng/compiler5.2.0/bishengmodule
 which clang && clang --version
 ```
 
@@ -123,7 +129,7 @@ echo $?
 
 ```
 ---------------------- [HPCKit安装目录]/HPCKit/latest/modulefiles -----------------------
-bisheng/compiler5.1.0.2/bishengmodule  bisheng/hmpi26.2.0/release  bisheng/kupl26.2.0/release
+bisheng/compiler5.2.0/bishengmodule  bisheng/hmpi26.1.RC1/release  bisheng/kupl26.1.RC1/release
 ```
 
 回显含义：列表中出现 `bisheng` 开头的模块名，说明该路径下的 BiSheng 相关 module 可被 `module load` 加载。
@@ -134,7 +140,7 @@ bisheng/compiler5.1.0.2/bishengmodule  bisheng/hmpi26.2.0/release  bisheng/kupl2
 
 ##### 加载编译器环境变量（编译器版本号根据实际情况调整）
 ```
-module load bisheng/compiler5.1.0.2/bishengmodule
+module load bisheng/compiler5.2.0/bishengmodule
 module list
 ```
 
@@ -142,7 +148,7 @@ module list
 
 ```
 Currently Loaded Modulefiles:
-  1) bisheng/compiler5.1.0.2/bishengmodule
+  1) bisheng/compiler5.2.0/bishengmodule
 ```
 
 回显含义：列出当前已加载模块；出现上述编译器模块即表示 BiSheng 编译器环境已注入。
@@ -150,14 +156,14 @@ Currently Loaded Modulefiles:
 失败回显示例与处置：
 
 ```
-ERROR: Unable to locate a modulefile for 'bisheng/compiler5.1.0.2/bishengmodule'
+ERROR: Unable to locate a modulefile for 'bisheng/compiler5.2.0/bishengmodule'
 ```
 
 表示模块名或版本与当前 HPCKit 不一致，或未先执行成功的 `module use`。请执行 `module avail` 查看实际可用的 `bisheng/compiler...` 模块名后重新 `module load`；若列表中无该模块，需回到 HPCKit 安装流程确认已安装 BiSheng 编译器。
 
 ##### 加载HMPI环境变量（HMPI版本号根据实际情况调整）
 ```
-module load bisheng/hmpi26.2.0/release
+module load bisheng/hmpi26.1.RC1/release
 module list
 
 export CPATH=[HPCKit安装目录]/HPCKit/latest/hmpi/bisheng/release/hmpi/include:$CPATH
@@ -169,15 +175,15 @@ export LD_LIBRARY_PATH=[HPCKit安装目录]/HPCKit/latest/hmpi/bisheng/release/h
 
 ```
 Currently Loaded Modulefiles:
-  1) bisheng/compiler5.1.0.2/bishengmodule
-  2) bisheng/hmpi26.2.0/release
+  1) bisheng/compiler5.2.0/bishengmodule
+  2) bisheng/hmpi26.1.RC1/release
 ```
 
 失败时若出现 `ERROR: Unable to locate a modulefile for 'bisheng/hmpi...'`，用 `module avail` 核对实际 HMPI 模块名与版本后再加载；确认模块加载成功后再设置上述 `CPATH` / `LIBRARY_PATH` / `LD_LIBRARY_PATH`。
 
 ##### 加载KUPL环境变量（KUPL版本号根据实际情况调整）
 ```
-module load bisheng/kupl26.2.0/release
+module load bisheng/kupl26.1.RC1/release
 module list
 ```
 
@@ -185,9 +191,9 @@ module list
 
 ```
 Currently Loaded Modulefiles:
-  1) bisheng/compiler5.1.0.2/bishengmodule
-  2) bisheng/hmpi26.2.0/release
-  3) bisheng/kupl26.2.0/release
+  1) bisheng/compiler5.2.0/bishengmodule
+  2) bisheng/hmpi26.1.RC1/release
+  3) bisheng/kupl26.1.RC1/release
 ```
 
 回显含义：KUPL 模块已与编译器、HMPI 一并加载，可进入后续编译步骤。
@@ -224,7 +230,7 @@ echo $?
 
 ```
 ---------------------- [HPCKit安装目录]/HPCKit/latest/modulefiles -----------------------
-gcc/compiler12.3.1/gccmodule  gcc/hmpi26.2.0/release  gcc/kupl26.2.0/release
+gcc/compiler12.3.1/gccmodule  gcc/hmpi26.1.RC1/release  gcc/kupl26.1.RC1/release
 ```
 
 回显含义：列表中出现 `gcc` 开头的模块名，说明该路径下的 GCC 相关 module 可被 `module load` 加载。
@@ -258,7 +264,7 @@ ERROR: Unable to locate a modulefile for 'gcc/compiler12.3.1/gccmodule'
 
 ##### 加载HMPI环境变量（HMPI版本号根据实际情况调整）
 ```
-module load gcc/hmpi26.2.0/release
+module load gcc/hmpi26.1.RC1/release
 module list
 
 export CPATH=[HPCKit安装目录]/HPCKit/latest/hmpi/gcc/release/hmpi/include:$CPATH
@@ -271,14 +277,14 @@ export LD_LIBRARY_PATH=[HPCKit安装目录]/HPCKit/latest/hmpi/gcc/release/hmpi/
 ```
 Currently Loaded Modulefiles:
   1) gcc/compiler12.3.1/gccmodule
-  2) gcc/hmpi26.2.0/release
+  2) gcc/hmpi26.1.RC1/release
 ```
 
 失败时若出现 `ERROR: Unable to locate a modulefile for 'gcc/hmpi...'`，用 `module avail` 核对实际 HMPI 模块名与版本后再加载；确认模块加载成功后再设置上述路径环境变量。
 
 ##### 加载KUPL环境变量（KUPL版本号根据实际情况调整）
 ```
-module load gcc/kupl26.2.0/release
+module load gcc/kupl26.1.RC1/release
 module list
 ```
 
@@ -287,8 +293,8 @@ module list
 ```
 Currently Loaded Modulefiles:
   1) gcc/compiler12.3.1/gccmodule
-  2) gcc/hmpi26.2.0/release
-  3) gcc/kupl26.2.0/release
+  2) gcc/hmpi26.1.RC1/release
+  3) gcc/kupl26.1.RC1/release
 ```
 
 回显含义：KUPL 模块已与编译器、HMPI 一并加载，可进入后续编译步骤。
@@ -313,14 +319,14 @@ ls build/lib
 若 `cmake`或`make` 报错，检查编译器、HMPI、KUPL 是否已按上文加载，以及 `[HPCKit安装目录]` 相关环境变量是否正确。
 
 ### 3. 测试
-判定标准：求解结果相对参考解的平均绝对误差 `diff` 小于容差 `tol`（默认 `1e-4`）即为通过。`run.sh` 会回显 `diff`、`tol` 及通过或失败原因；出现 `PASSED (diff < tol)` 且汇总行为 `1 tests ran, 1 tests PASSED, 0 tests FAILED` 表示测试通过。
+判定标准：求解结果相对参考解的平均绝对误差 `diff` 小于容差 `tol`（默认 `1e-6`）即为通过。`run.sh` 会回显 `diff`、`tol` 及通过或失败原因；出现 `PASSED (diff < tol)` 且汇总行为 `1 tests ran, 1 tests PASSED, 0 tests FAILED` 表示测试通过。
 
 #### （1）编译运行测试程序(BiSheng)
 在已经编译了KuQCD源码后，在KuQCD主目录执行相应的命令：
 ```
 cd test
 
-module load bisheng/hmpi26.2.0/release
+module load bisheng/hmpi26.1.RC1/release
 
 sh build.sh
 
@@ -331,7 +337,7 @@ sh run.sh
 ```
 cd test
 
-module load gcc/hmpi26.2.0/release
+module load gcc/hmpi26.1.RC1/release
 
 sh build.sh
 

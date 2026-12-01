@@ -91,7 +91,7 @@ bool TestCGMPC(const KuQCDGaugeOrder gauge_order)
     int iter = 0;
     invertOpts.num_shift = num_shift;
     invertOpts.max_iter = 6500;
-    invertOpts.tol = 1e-4;
+    invertOpts.tol = 1e-6;
     invertOpts.shifts = shifts;
     invertOpts.prec = prec;
     void *dst[num_shift] = {nullptr};
