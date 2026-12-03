@@ -12,7 +12,7 @@
 - 运行平台
     - 鲲鹏 920 专业版
 - 系统规格
-    - openEuler 22.03（LTS-SP4）AArch6
+    - openEuler 22.03（LTS-SP4）AArch64
 
 ## ⚡️编译安装
 
@@ -92,7 +92,7 @@ module avail
 ```
 回显示例（模块名中的数字即为版本号；两者都没有则需先在 HPCKit 中安装其一）：
 ```
-#若安装Bisheng
+#若安装BiSheng
 bisheng/compiler5.2.0/bishengmodule    ...
 
 #若安装GCC
