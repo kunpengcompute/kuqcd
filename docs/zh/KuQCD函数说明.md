@@ -1,62 +1,12 @@
-# KuQCD开发指南<a name="ZH-CN_TOPIC_0000002424460372"></a>
+# KuQCD函数说明
 
-本文档介绍KuQCD加速库的开发指南，提供基于鲲鹏平台的格点量子色动力学（Lattice QCD，LQCD）加速库的数据结构定义与函数接口说明。
+## 数据结构
 
-- **[总述](#ZH-CN_TOPIC_0000002458154593)**
-
-- **[KuQCD函数说明](#ZH-CN_TOPIC_0000002458074433)**
-
-## 总述<a name="ZH-CN_TOPIC_0000002458154593" id="ZH-CN_TOPIC_0000002458154593"></a>
-
-KuQCD（Kunpeng Quantum Chromodynamics，鲲鹏量子色动力学加速库）是基于鲲鹏平台的格点量子色动力学（Lattice QCD，LQCD）领域加速库，采用C/C++实现，针对求解器等功能进行优化，并提供相应接口，以便在应用中使用。
-
-格点量子色动力学（LQCD）是将量子色动力学（QCD）在离散时空格点上数值求解的理论方法，是研究强相互作用基本性质的重要计算工具。KuQCD针对LQCD计算中的核心求解器进行优化，利用鲲鹏处理器的向量和矩阵运算能力加速费米子矩阵求逆等关键计算步骤。
-
-**功能特性**
-
-- 支持HISQ（Highly Improved Staggered Quark）费米子作用量的多偏移求解
-- 提供旋量场（SpinorField）和规范场（GaugeField）的数据结构抽象
-- 支持单精度（float）和双精度（double）计算
-- 支持多进程并行通信（MPI）
-
-**运行环境**
-
-- 硬件：鲲鹏920处理器
-- 操作系统：openEuler、CentOS、Ubuntu等主流Linux发行版
-- 依赖库：KUPL（Kunpeng Unified Parallel Library，鲲鹏统一并行库）
-- 编译器：毕昇编译器或gcc编译器
-- 运行时需通过MPI启动多进程
-
-**约束与限制**
-
-- 目前仅支持在鲲鹏920处理器上使用
-- Wilson型费米子和部分狄拉克算子暂不支持（详见各参数说明中的"暂不支持"标记）
-- 求解器仅支持CGM（CG Multi-shift）类型，其他类型暂不支持
-- 半精度（KUQCD_HALF）暂不支持
-
-## KuQCD函数说明<a name="ZH-CN_TOPIC_0000002458074433" id="ZH-CN_TOPIC_0000002458074433"></a>
-
-- **[数据结构](#ZH-CN_TOPIC_0000002458171977)**
-
-- **[函数定义](#ZH-CN_TOPIC_0000002424493252)**
-
-### 数据结构<a name="ZH-CN_TOPIC_0000002458171977" id="ZH-CN_TOPIC_0000002458171977"></a>
-
-- **[Lattice](#ZH-CN_TOPIC_0000002461238893)**
-
-- **[LattBase](#ZH-CN_TOPIC_0000002424507534)**
-
-- **[CommBase](#ZH-CN_TOPIC_0000002458106157)**
-
-- **[SpinorField](#ZH-CN_TOPIC_0000002424667406)**
-
-- **[GaugeField](#ZH-CN_TOPIC_0000002458186257)**
-
-#### Lattice<a name="ZH-CN_TOPIC_0000002461238893" id="ZH-CN_TOPIC_0000002461238893"></a>
+### Lattice
 
 lattice为格点，结构体里参数如[表1](#table-1)所示。
 
-**表1** Lattice结构体<a name="table-1" id="table-1"></a>
+**表1** Lattice结构体
 
 |变量名|类型|描述|
 |--|--|--|
@@ -66,11 +16,11 @@ lattice为格点，结构体里参数如[表1](#table-1)所示。
 |nt|unsigned short|格点t方向大小|
 |V|size_t|格点整体大小，值为nx*ny*nz*nt|
 
-#### LattBase<a name="ZH-CN_TOPIC_0000002424507534" id="ZH-CN_TOPIC_0000002424507534"></a>
+### LattBase
 
 LattBase结构体参数如[表2](#table-2)所示。
 
-**表2** LattBase结构体<a name="table-2" id="table-2"></a>
+**表2** LattBase结构体
 
 |变量名|类型|描述|
 |--|--|--|
@@ -95,11 +45,11 @@ LattBase结构体参数如[表2](#table-2)所示。
 |site_subset|KuQCDSiteSubset|子格点，有如下值：<ul><li>KUQCD_EVEN</li><li>KUQCD_ODD</li><li>KUQCD_ALL</li></ul>|
 |myIdx|Index|格点所在的index|
 
-#### CommBase<a name="ZH-CN_TOPIC_0000002458106157" id="ZH-CN_TOPIC_0000002458106157"></a>
+### CommBase
 
 CommBase结构体如[表3](#table-3)所示，仅规范场用到。
 
-**表3** CommBase结构体<a name="table-3" id="table-3"></a>
+**表3** CommBase结构体
 
 |变量名|类型|描述|
 |--|--|--|
@@ -122,11 +72,11 @@ CommBase结构体如[表3](#table-3)所示，仅规范场用到。
 |haloIdxSend4|array<Index, 16>|四维通信需要发送的位置序号|
 |haloIdxRecv4|array<Index, 16>|四维通信需要接收的位置序号|
 
-#### SpinorField<a name="ZH-CN_TOPIC_0000002424667406" id="ZH-CN_TOPIC_0000002424667406"></a>
+### SpinorField
 
 SpinorField为旋量场，属于模板类，模板的具体内容如[表4](#table-4)所示。
 
-**表4** SpinorField模板<a name="table-4" id="table-4"></a>
+**表4** SpinorField模板
 
 |模板名|类型|描述|
 |--|--|--|
@@ -137,7 +87,7 @@ SpinorField为旋量场，属于模板类，模板的具体内容如[表4](#tabl
 
 SpinorField的参数的具体内容如[表5](#table-5)所示。
 
-**表5** SpinorField参数<a name="table-5" id="table-5"></a>
+**表5** SpinorField参数
 
 |变量名|类型|描述|
 |--|--|--|
@@ -146,11 +96,11 @@ SpinorField的参数的具体内容如[表5](#table-5)所示。
 |locSize|int|每个时空格点储存浮点数个数，对于旋量场为Ns\*3\*2（分量数\*色荷数\*实虚部），对于规范场为4\*3\*3\*2（方向数\*行\*列\*实虚部）|
 |length|size_t|总时空格点数，考虑奇偶格点，值为V/2|
 
-#### GaugeField<a name="ZH-CN_TOPIC_0000002458186257" id="ZH-CN_TOPIC_0000002458186257"></a>
+### GaugeField
 
 GaugeField为规范场，属于模板类，模板的具体内容如[表6](#table-6)所示。
 
-**表6** GaugeField模板<a name="table-6" id="table-6"></a>
+**表6** GaugeField模板
 
 |模板名|类型|描述|
 |--|--|--|
@@ -161,7 +111,7 @@ GaugeField为规范场，属于模板类，模板的具体内容如[表6](#table
 
 GaugeField的参数的具体内容如[表7](#table-7)所示。
 
-**表7** GaugeField参数<a name="table-7" id="table-7"></a>
+**表7** GaugeField参数
 
 |变量名|类型|描述|
 |--|--|--|
@@ -177,34 +127,22 @@ GaugeField的参数的具体内容如[表7](#table-7)所示。
 |locSize|int|每个时空格点储存浮点数个数，对于规范场为4\*3\*3\*2（方向数\*行\*列\*实虚部）|
 |length|size_t|总时空格点数，全格点，值为V|
 
-### 函数定义<a name="ZH-CN_TOPIC_0000002424493252" id="ZH-CN_TOPIC_0000002424493252"></a>
+## 函数定义
 
-- **[kuqcd_init](#ZH-CN_TOPIC_0000002424667410)**
-
-- **[kuqcd_load_gaugefield](#ZH-CN_TOPIC_0000002424507542)**
-
-- **[kuqcd_solve_multishift](#ZH-CN_TOPIC_0000002458106165)**
-
-- **[kuqcd_gauge_free](#ZH-CN_TOPIC_0000002424667414)**
-
-- **[kuqcd_end](#ZH-CN_TOPIC_0000002458186269)**
-
-- **[示例](#ZH-CN_TOPIC_0000002461420081)**
-
-#### kuqcd_init<a name="ZH-CN_TOPIC_0000002424667410" id="ZH-CN_TOPIC_0000002424667410"></a>
+### kuqcd_init
 
 初始化KuQCD运行环境，包括内部状态、内存池和通信资源的初始化。该函数必须在调用其他KuQCD函数之前执行。
 
 >![](public_sys-resources/icon-notice.gif) **须知：**
 >程序需要在使用其他函数前调用该函数一次，且只允许调用一次。运行时需添加输入文件，输入文件为文本格式，包含格点参数、进程配置等信息。若可执行文件为run.exe，输入文件为input，需用以下命令运行：mpirun -np 4 ./run.exe < input
 
-**接口定义<a name="section18456193311376"></a>**
+**接口定义**
 
 ```cpp
 KuQCDStatus kuqcd_init();
 ```
 
-**返回值<a name="section65022020475"></a>**
+**返回值**
 
 |返回值|类型|描述|
 |--|--|--|
@@ -213,24 +151,24 @@ KuQCDStatus kuqcd_init();
 |KUQCD_ERR_UNSUPPORTED|int|不支持的选项|
 |KUQCD_ERR_NULL_POINTER|int|空指针|
 
-#### kuqcd_load_gaugefield<a name="ZH-CN_TOPIC_0000002424507542" id="ZH-CN_TOPIC_0000002424507542"></a>
+### kuqcd_load_gaugefield
 
 加载规范场对象
 
-**接口定义<a name="section18456193311376"></a>**
+**接口定义**
 
 ```cpp
 KuQCDStatus kuqcd_load_gaugefield(void *h_gauge, KuQCDGaugeParam *param);
 ```
 
-**参数<a name="section18911913153917"></a>**
+**参数**
 
 |参数名|类型|描述|输入/输出|
 |--|--|--|--|
 |h_gauge|void *|规范场的数据|输入|
 |param|KuQCDGaugeParam *|规范场的配置选项，具体内容如[表8](#table-8)所示|输入|
 
-**表8** KuQCDGaugeParam结构体字段描述<a name="table-8" id="table-8"></a>
+**表8** KuQCDGaugeParam结构体字段描述
 
 |字段名|类型|描述|
 |--|--|--|
@@ -243,7 +181,7 @@ KuQCDStatus kuqcd_load_gaugefield(void *h_gauge, KuQCDGaugeParam *param);
 |link_type|KuQCDLinkType|链接类型，取值有：<ul><li>KUQCD_WILSON_LINK（暂不支持）</li><li>KUQCD_FAT_LINK</li><li>KUQCD_LONG_LINK</li></ul>|
 |recon|KuQCDReconstructType|SU(3)矩阵压缩方式，取值有：<ul><li>KUQCD_GAUGE_RECON_NO</li><li>KUQCD_GAUGE_RECON_U14（暂不支持）</li><li>KUQCD_GAUGE_RECON_12（暂不支持）</li><li>KUQCD_GAUGE_RECON_8（暂不支持）</li></ul>|
 
-**返回值<a name="section65022020475"></a>**
+**返回值**
 
 |返回值|类型|描述|
 |--|--|--|
@@ -252,17 +190,17 @@ KuQCDStatus kuqcd_load_gaugefield(void *h_gauge, KuQCDGaugeParam *param);
 |KUQCD_ERR_UNSUPPORTED|int|不支持的选项|
 |KUQCD_ERR_NULL_POINTER|int|空指针|
 
-#### kuqcd_solve_multishift<a name="ZH-CN_TOPIC_0000002458106165" id="ZH-CN_TOPIC_0000002458106165"></a>
+### kuqcd_solve_multishift
 
 进行多偏移求解。调用此函数前需先调用kuqcd_init完成初始化，再调用kuqcd_load_gaugefield加载规范场数据。典型调用顺序为：kuqcd_init → kuqcd_load_gaugefield → kuqcd_solve_multishift → kuqcd_gauge_free → kuqcd_end。
 
-**接口定义<a name="section18456193311376"></a>**
+**接口定义**
 
 ```cpp
 KuQCDStatus kuqcd_solve_multishift(void **_hp_x, void *_hp_b, KuQCDInvertParam *param);
 ```
 
-**参数<a name="section18911913153917"></a>**
+**参数**
 
 |参数名|类型|描述|输入/输出|
 |--|--|--|--|
@@ -270,7 +208,7 @@ KuQCDStatus kuqcd_solve_multishift(void **_hp_x, void *_hp_b, KuQCDInvertParam *
 |_hp_b|void *|指向源数据|输入|
 |param|KuQCDInvertParam *|求解配置选项，具体内容如[表9](#table-9)所示|输入|
 
-**表9** KuQCDInvertParam结构体字段描述<a name="table-9" id="table-9"></a>
+**表9** KuQCDInvertParam结构体字段描述
 
 |字段名|类型|描述|
 |--|--|--|
@@ -284,27 +222,27 @@ KuQCDStatus kuqcd_solve_multishift(void **_hp_x, void *_hp_b, KuQCDInvertParam *
 |tol|double|收敛精度，取值范围为(0, 1)，示例中使用1e-12|
 |shifts|double *|偏移量数组，数组长度需与num_shift一致|
 
-#### kuqcd_gauge_free<a name="ZH-CN_TOPIC_0000002424667414" id="ZH-CN_TOPIC_0000002424667414"></a>
+### kuqcd_gauge_free
 
 释放规范场对象
 
-**接口定义<a name="section18456193311376"></a>**
+**接口定义**
 
 ```cpp
 void kuqcd_gauge_free();
 ```
 
-#### kuqcd_end<a name="ZH-CN_TOPIC_0000002458186269" id="ZH-CN_TOPIC_0000002458186269"></a>
+### kuqcd_end
 
 求解结束
 
-**接口定义<a name="section18456193311376"></a>**
+**接口定义**
 
 ```cpp
 void kuqcd_end();
 ```
 
-#### 示例<a name="ZH-CN_TOPIC_0000002461420081" id="ZH-CN_TOPIC_0000002461420081"></a>
+### 示例
 
 以下示例演示了KuQCD的完整使用流程：初始化、加载规范场、多偏移求解、资源释放。头文件kuqcd.h随KuQCD库发布，编译时需链接KUPL库和MPI库。
 
@@ -441,14 +379,5 @@ void TestCGMPC(const KuQCDGaugeOrder gauge_order)
     Rank0Printf("total time =  %e [s]\n", tEnd - tStart);
     Rank0Printf("time/iter  =  %e [s]\n", (tEnd - tStart) / invertOpts.iter);
     fflush(stdout);
-
-
-
 }
 ```
-
-## 修订记录<a name="ZH-CN_TOPIC_0000002461420090" id="ZH-CN_TOPIC_0000002461420090"></a>
-
-|日期|版本|变更说明|
-|--|--|--|
-|2026-06-30|1.0|第一次正式发布|
